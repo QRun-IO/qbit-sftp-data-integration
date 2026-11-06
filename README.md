@@ -135,7 +135,7 @@ new QSftpImportMetaData()
 
 ## Project Status
 
-Stable and production-ready.
+Release candidate. Builds against QQQ `4.1.0-RC.22`; release candidates (`0.5.0-RC.N`) are published to the Gitea Maven registry at `https://git.kof22.com/api/packages/QRun-IO/maven`.
 
 ### Roadmap
 
