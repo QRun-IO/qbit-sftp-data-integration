@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -60,7 +65,7 @@ public class ImportFileCustomizer implements TableCustomizerInterface
          for(QRecord record : records)
          {
             String stagedPath = record.getValueString("stagedPath");
-            String baseName   = stagedPath.replaceFirst(".*/", "");
+            String baseName   = stagedPath.substring(Math.max(stagedPath.lastIndexOf('/'), stagedPath.lastIndexOf('\\')) + 1);
 
             String url = AdornmentType.FileDownloadValues.makeFieldDownloadUrl(stagingFileTableName, stagedPath, "contents", baseName);
             record.setValue("stagedPath:" + AdornmentType.FileDownloadValues.DOWNLOAD_URL_DYNAMIC, url);

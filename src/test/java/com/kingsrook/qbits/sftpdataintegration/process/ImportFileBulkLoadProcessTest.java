@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -36,7 +41,6 @@ import com.kingsrook.qqq.backend.core.actions.tables.InsertAction;
 import com.kingsrook.qqq.backend.core.actions.tables.QueryAction;
 import com.kingsrook.qqq.backend.core.exceptions.QException;
 import com.kingsrook.qqq.backend.core.model.actions.processes.RunProcessInput;
-import com.kingsrook.qqq.backend.core.model.actions.processes.RunProcessOutput;
 import com.kingsrook.qqq.backend.core.model.actions.tables.count.CountInput;
 import com.kingsrook.qqq.backend.core.model.actions.tables.insert.InsertInput;
 import com.kingsrook.qqq.backend.core.model.actions.tables.insert.InsertOutput;
@@ -107,8 +111,7 @@ class ImportFileBulkLoadProcessTest extends BaseTest
       input.setProcessName(ImportFileBulkLoadProcessMetaDataProducer.NAME);
       input.setCallback(QProcessCallbackFactory.forRecord(importFile));
       input.setFrontendStepBehavior(RunProcessInput.FrontendStepBehavior.SKIP);
-      RunProcessOutput runProcessOutput = new RunProcessAction().execute(input);
-      System.out.println(runProcessOutput);
+      new RunProcessAction().execute(input);
 
       ////////////////
       // assertions //

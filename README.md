@@ -1,9 +1,11 @@
 # qbit-sftp-data-integration
 
+**Local build candidate** 0.7.0-RC.1 uses Java 21, QQQ 4.3.0-RC.1 and `qbit-build-parent` 3.0.0-RC.1. The dependency example assumes the candidate is installed locally. Publishing is disabled.
+
 SFTP file transfer and processing for QQQ applications.
 
 **For:** QQQ developers who need to import data from or export data to SFTP servers  
-**Status:** Stable
+**Status:** Local candidate
 
 ## Why This Exists
 
@@ -24,7 +26,7 @@ This QBit provides SFTP connectivity with file polling, parsing, and processing 
 
 ### Prerequisites
 
-- QQQ application (v4.0.0+)
+- QQQ application using 4.3.0-RC.1
 - Database backend configured
 - SFTP server credentials
 
@@ -36,7 +38,7 @@ Add to your `pom.xml`:
 <dependency>
     <groupId>com.kingsrook.qbits</groupId>
     <artifactId>qbit-sftp-data-integration</artifactId>
-    <version>0.3.0</version>
+    <version>0.7.0-RC.1</version>
 </dependency>
 ```
 
@@ -135,7 +137,7 @@ new QSftpImportMetaData()
 
 ## Project Status
 
-Release candidate. Builds against QQQ `4.1.0-RC.22`; release candidates (`0.5.0-RC.N`) are published to the Gitea Maven registry at `https://git.kof22.com/api/packages/QRun-IO/maven`.
+When staging files on a local filesystem, use the QQQ filesystem build containing the fix for literal nested file keys (commit `458f31c82`). Remote SFTP paths still use forward slashes.
 
 ### Roadmap
 
@@ -153,3 +155,12 @@ Release candidate. Builds against QQQ `4.1.0-RC.22`; release candidates (`0.5.0-
 ## License
 
 Apache-2.0 - See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+## Build, install and use the QQQ 4.3 candidate
+
+Use Java 21. Make sure Maven can resolve QQQ 4.3.0-RC.1, qbit-build-parent 3.0.0-RC.1 and any required sibling QBits.
+Run `mvn -B install` from the repository root to test and install the candidate locally.
+Add `com.kingsrook.qbits:qbit-sftp-data-integration:0.7.0-RC.1` to a test application. The entry point is `com.kingsrook.qbits.sftpdataintegration.SFTPDataIntegrationQBitProducer`.
+
+The release target is the Product tier of KofTwentyTwo standards 1.2.1. Certification is pending.
+See [contribution guidelines](CONTRIBUTING.md) and [security reporting and support](SECURITY.md).

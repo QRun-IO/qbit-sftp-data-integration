@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -21,6 +26,7 @@
 package com.kingsrook.qbits.sftpdataintegration.process;
 
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 import com.kingsrook.qbits.sftpdataintegration.BaseTest;
@@ -95,7 +101,9 @@ class SFTPImportFileSyncProcessTest extends BaseTest
       //////////////////////////////////////////////////
       // make sure file was copied into staging table //
       //////////////////////////////////////////////////
-      QRecord stagedFile = GetAction.execute(SFTPImportStagingFileTableMetaDataProducer.NAME, importFileRecords.get(0).getValueString("stagedPath"));
+      String stagedPath = importFileRecords.get(0).getValueString("stagedPath");
+      QRecord stagedFile = GetAction.execute(SFTPImportStagingFileTableMetaDataProducer.NAME, stagedPath);
+      assertEquals(Path.of(stagedPath).toString(), stagedPath, "The stored key must match the local staging backend");
       assertNotNull(stagedFile);
 
       ////////////////////////////////////////////////////////

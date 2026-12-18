@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -21,7 +26,7 @@
 package com.kingsrook.qbits.sftpdataintegration;
 
 
-import java.io.File;
+import java.nio.file.Path;
 import com.kingsrook.qqq.backend.core.context.QContext;
 import com.kingsrook.qqq.backend.core.exceptions.QException;
 import com.kingsrook.qqq.backend.core.instances.QInstanceValidator;
@@ -46,8 +51,8 @@ import com.kingsrook.qqq.backend.core.processes.tracing.LoggingProcessTracer;
 import com.kingsrook.qqq.backend.module.filesystem.base.model.metadata.Cardinality;
 import com.kingsrook.qqq.backend.module.filesystem.local.model.metadata.FilesystemBackendMetaData;
 import com.kingsrook.qqq.backend.module.filesystem.local.model.metadata.FilesystemTableBackendDetails;
-import org.apache.commons.io.FileUtils;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.io.TempDir;
 
 
 /*******************************************************************************
@@ -60,7 +65,8 @@ public class BaseTest
    public static final String DESTINATION_FILESYSTEM_BACKEND_NAME = "destinationFilesystem";
    public static final String STAGING_FILESYSTEM_BACKEND_NAME     = "stagingFilesystem";
 
-   public static final String FILESYSTEM_ROOT_PATH = "/tmp/qbit-sftp-data-integration-test";
+   @TempDir
+   Path filesystemRoot;
 
 
 
@@ -70,8 +76,6 @@ public class BaseTest
    @BeforeEach
    void baseBeforeEach() throws Exception
    {
-      FileUtils.deleteDirectory(new File(FILESYSTEM_ROOT_PATH));
-
       QInstance qInstance = defineQInstance();
       new QInstanceValidator().validate(qInstance);
       QContext.init(qInstance, new QSession());
@@ -103,9 +107,9 @@ public class BaseTest
       /////////////////////////////
       // add filesystem backends //
       /////////////////////////////
-      qInstance.addBackend(new FilesystemBackendMetaData().withName(SOURCE_FILESYSTEM_BACKEND_NAME).withBasePath(FILESYSTEM_ROOT_PATH + "/source"));
-      qInstance.addBackend(new FilesystemBackendMetaData().withName(DESTINATION_FILESYSTEM_BACKEND_NAME).withBasePath(FILESYSTEM_ROOT_PATH + "/destination"));
-      qInstance.addBackend(new FilesystemBackendMetaData().withName(STAGING_FILESYSTEM_BACKEND_NAME).withBasePath(FILESYSTEM_ROOT_PATH + "/staging"));
+      qInstance.addBackend(new FilesystemBackendMetaData().withName(SOURCE_FILESYSTEM_BACKEND_NAME).withBasePath(filesystemRoot.resolve("source").toString()));
+      qInstance.addBackend(new FilesystemBackendMetaData().withName(DESTINATION_FILESYSTEM_BACKEND_NAME).withBasePath(filesystemRoot.resolve("destination").toString()));
+      qInstance.addBackend(new FilesystemBackendMetaData().withName(STAGING_FILESYSTEM_BACKEND_NAME).withBasePath(filesystemRoot.resolve("staging").toString()));
 
       /////////////////////////////////////
       // more dependencies for this qbit //
