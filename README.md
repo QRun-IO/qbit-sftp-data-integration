@@ -1,9 +1,11 @@
 # qbit-sftp-data-integration
 
+**Build** 0.7.0 uses Java 21, QQQ 4.3.1 and `qbit-build-parent` 3.0.0.
+
 SFTP file transfer and processing for QQQ applications.
 
 **For:** QQQ developers who need to import data from or export data to SFTP servers  
-**Status:** Stable
+**Status:** Build
 
 ## Why This Exists
 
@@ -24,7 +26,7 @@ This QBit provides SFTP connectivity with file polling, parsing, and processing 
 
 ### Prerequisites
 
-- QQQ application (v0.35.0+)
+- QQQ application using 4.3.1
 - Database backend configured
 - SFTP server credentials
 
@@ -36,7 +38,7 @@ Add to your `pom.xml`:
 <dependency>
     <groupId>com.kingsrook.qbits</groupId>
     <artifactId>qbit-sftp-data-integration</artifactId>
-    <version>0.3.0</version>
+    <version>0.7.0</version>
 </dependency>
 ```
 
@@ -135,7 +137,7 @@ new QSftpImportMetaData()
 
 ## Project Status
 
-Stable and production-ready.
+When staging files on a local filesystem, use the QQQ filesystem build containing the fix for literal nested file keys (commit `458f31c82`). Remote SFTP paths still use forward slashes.
 
 ### Roadmap
 
@@ -152,4 +154,13 @@ Stable and production-ready.
 
 ## License
 
-Proprietary - QRun.IO
+Apache-2.0 - See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+## Build and install with QQQ 4.3.1
+
+Use Java 21. Make sure Maven can resolve QQQ 4.3.1, qbit-build-parent 3.0.0 and any required sibling QBits.
+Run `mvn -B install` from the repository root to test and install this version locally.
+Add `com.kingsrook.qbits:qbit-sftp-data-integration:0.7.0` to a test application. The entry point is `com.kingsrook.qbits.sftpdataintegration.SFTPDataIntegrationQBitProducer`.
+
+The release target is the Product tier of KofTwentyTwo standards 1.2.1. Certification is pending.
+See [contribution guidelines](CONTRIBUTING.md) and [security reporting and support](SECURITY.md).

@@ -1,22 +1,26 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
  * contact@kingsrook.com
  * https://github.com/Kingsrook/
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as
- * published by the Free Software Foundation, either version 3 of the
- * License, or (at your option) any later version.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 package com.kingsrook.qbits.sftpdataintegration.process;
@@ -167,6 +171,54 @@ class SyncSFTPExportConfigScheduledJobTransformStepTest extends BaseTest
       assertEquals(2, CountAction.execute(ScheduledJob.TABLE_NAME, new QQueryFilter()));
       assertEquals("1 1 1 * * ?", GetAction.execute(ScheduledJob.TABLE_NAME, 2).getValueString("cronExpression"));
       assertTrue(GetAction.execute(ScheduledJob.TABLE_NAME, 2).getValueBoolean("isActive"));
+   }
+
+
+
+   /*******************************************************************************
+    ** a cron expression needs a time zone - from the record, or on update, from
+    ** the old record.  with neither, the customizer must reject the record.
+    *******************************************************************************/
+   @Test
+   void testCronExpressionWithoutTimeZoneIsRejected() throws QException
+   {
+      String expectedError = "If a Expression is used, then a corresponding Time Zone must be selected";
+
+      //////////////////////////////////////////////////////
+      // insert with a cron but no time zone - must error //
+      //////////////////////////////////////////////////////
+      QRecord insertedWithoutTimeZone = new InsertAction().execute(new InsertInput(SFTPExportConfig.TABLE_NAME).withRecordEntity(new SFTPExportConfig()
+         .withName("test")
+         .withSftpConnectionId(1)
+         .withIsActive(true)
+         .withCronExpression("0 0 0 * * ?")
+         .withCronTimeZoneId(null)
+         .withFormat("CSV")
+         .withSavedReportId(47))).getRecords().get(0);
+      assertEquals(1, insertedWithoutTimeZone.getErrors().size());
+      assertEquals(expectedError, insertedWithoutTimeZone.getErrors().get(0).getMessage());
+
+      //////////////////////////////////////////////////////////////////////////////////
+      // update a config that has no time zone, setting only a cron - the old record //
+      // has no time zone to fall back to either, so this must error too             //
+      //////////////////////////////////////////////////////////////////////////////////
+      QRecord sftpExportConfig = new InsertAction().execute(new InsertInput(SFTPExportConfig.TABLE_NAME).withRecordEntity(new SFTPExportConfig()
+         .withName("test2")
+         .withSftpConnectionId(1)
+         .withIsActive(true)
+         .withCronExpression(null)
+         .withCronTimeZoneId(null)
+         .withFormat("CSV")
+         .withSavedReportId(47))).getRecords().get(0);
+      assertEquals(0, sftpExportConfig.getErrors().size());
+
+      QRecord updatedWithoutTimeZone = new UpdateAction().execute(new UpdateInput(SFTPExportConfig.TABLE_NAME).withRecord(new QRecord()
+         .withValue("id", sftpExportConfig.getValue("id"))
+         .withValue("cronExpression", "1 1 1 * * ?"))).getRecords().get(0);
+      assertEquals(1, updatedWithoutTimeZone.getErrors().size());
+      assertEquals(expectedError, updatedWithoutTimeZone.getErrors().get(0).getMessage());
+
+      assertEquals(0, CountAction.execute(ScheduledJob.TABLE_NAME, new QQueryFilter()));
    }
 
 }

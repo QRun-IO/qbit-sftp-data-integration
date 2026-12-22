@@ -1,27 +1,32 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
  * contact@kingsrook.com
  * https://github.com/Kingsrook/
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as
- * published by the Free Software Foundation, either version 3 of the
- * License, or (at your option) any later version.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 package com.kingsrook.qbits.sftpdataintegration.process;
 
 
+import java.io.File;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.UUID;
@@ -29,6 +34,7 @@ import com.kingsrook.qbits.sftpdataintegration.SFTPDataIntegrationQBitConfig;
 import com.kingsrook.qbits.sftpdataintegration.model.SFTPImportConfig;
 import com.kingsrook.qqq.backend.core.actions.tables.DeleteAction;
 import com.kingsrook.qqq.backend.core.actions.tables.InsertAction;
+import com.kingsrook.qqq.backend.core.context.QContext;
 import com.kingsrook.qqq.backend.core.exceptions.QException;
 import com.kingsrook.qqq.backend.core.logging.QLogger;
 import com.kingsrook.qqq.backend.core.model.actions.processes.ProcessSummaryLine;
@@ -43,6 +49,7 @@ import com.kingsrook.qqq.backend.core.processes.implementations.etl.streamedwith
 import com.kingsrook.qqq.backend.core.processes.implementations.etl.streamedwithfrontend.ProcessSummaryProviderInterface;
 import com.kingsrook.qqq.backend.core.processes.implementations.general.StandardProcessSummaryLineProducer;
 import com.kingsrook.qqq.backend.core.utils.CollectionUtils;
+import com.kingsrook.qqq.backend.module.filesystem.local.model.metadata.FilesystemBackendMetaData;
 import org.apache.commons.lang3.BooleanUtils;
 
 
@@ -103,12 +110,19 @@ public class SFTPImportFileSyncLoadStep extends LoadViaInsertStep implements Pro
       ////////////////////////////////////////////
       // upload the files to the staging tables //
       ////////////////////////////////////////////
+      String stagingTable = config.getEffectiveStagingFileTableName();
+      boolean local = QContext.getQInstance().getBackendForTable(stagingTable) instanceof FilesystemBackendMetaData;
       for(QRecord record : runBackendStepInput.getRecords())
       {
          String stagedPath = UUID.randomUUID() + "/" + record.getValueString("sourcePath");
+         // Local reads compare the persisted key with a native path. Remote keys use forward slashes.
+         if(local)
+         {
+            stagedPath = stagedPath.replace('/', File.separatorChar);
+         }
          record.setValue("stagedPath", stagedPath);
 
-         new InsertAction().execute(new InsertInput(config.getEffectiveStagingFileTableName()).withRecord(new QRecord()
+         new InsertAction().execute(new InsertInput(stagingTable).withRecord(new QRecord()
             .withValue("fileName", stagedPath)
             .withValue("contents", record.getValueByteArray("contents"))
          ));
